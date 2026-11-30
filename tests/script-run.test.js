@@ -129,7 +129,7 @@ test('a script fills and clicks by name in one run and reports every step', asyn
     return 'done';`);
   assert.equal(data.result, 'done');
   assert.deepEqual(tools.calls.filter(c => c.words[0] !== 'snapshot').map(c => c.words.join(' ')), [
-    'open http://x/', 'fill @e2 艾力', 'fill @e3 a@example.com', 'select @e4 北京', 'click @e6',
+    'open http://x/', 'eval --stdin', 'fill @e2 艾力', 'fill @e3 a@example.com', 'select @e4 北京', 'click @e6',
   ]);
   assert.equal(tools.calls.filter(c => c.words[0] === 'snapshot').length, 2, 'one read serves the fills; the select changes the page, so the click reads again');
   assert.equal(data.steps.length, 5);
@@ -142,7 +142,7 @@ test('web.open opens a new bound tab when the user closed the tab the session wa
     'browser tab': { tabId: 't2', url: 'https://example.com' },
   });
   const data = await tools.run(`return await web.open('https://example.com');`);
-  assert.deepEqual(tools.calls.map(c => c.words.join(' ')), ['open https://example.com', 'tab new https://example.com']);
+  assert.deepEqual(tools.calls.map(c => c.words.join(' ')), ['open https://example.com', 'tab new https://example.com', 'eval --stdin']);
   assert.equal(data.result.url, 'https://example.com');
   const refused = fakeTools({ 'browser open': () => { throw new Error('net::ERR_NAME_NOT_RESOLVED'); } });
   await assert.rejects(refused.run(`await web.open('https://nowhere.invalid');`), /ERR_NAME_NOT_RESOLVED/);
