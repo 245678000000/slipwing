@@ -110,7 +110,7 @@ npm install -g slipwing --allow-scripts=slipwing
 
 ## 致谢
 
-Slipwing 能做出来，是因为 Vercel Labs 把 agent-desktop 和 agent-browser 开源了。感谢两个项目的维护者和贡献者。适合上游的修复会以 PR 的形式提回去：[agent-desktop](https://github.com/vercel-labs/agent-desktop/pulls?q=author%3Anarmi924)、[agent-browser](https://github.com/vercel-labs/agent-browser/pulls?q=author%3Anarmi924)。
+Slipwing 能做出来，是因为 Vercel Labs 把 agent-desktop 和 agent-browser 开源了。感谢两个项目的维护者和贡献者。适合上游的修复会以 PR 的形式提回去：[agent-desktop](https://github.com/vercel-labs/agent-desktop/pulls?q=author%3Anarmi924)、[agent-browser](https://github.com/vercel-labs/agent-browser/pulls?q=author%3Anarmi924)。也感谢 [LINUX DO](https://linux.do/) 社区。
 
 Slipwing 与 Vercel 没有隶属关系，也没有得到 Vercel 的背书。Slipwing 的问题请在这里提，不要提到上游。这个仓库放的是 `slipwing` 命令、它的 skill 和打包脚本；两个程序分别从 [narmi924/agent-desktop](https://github.com/narmi924/agent-desktop) 和 [narmi924/agent-browser](https://github.com/narmi924/agent-browser) 这两个 fork 编译，上面列出的改动都在那里。`slipwing --version` 会打出它们基于的上游提交。
 

@@ -131,7 +131,8 @@ without taking my mouse. Vercel's two tools were the right base, so I built on t
 Slipwing exists because Vercel Labs released agent-desktop and agent-browser as open source. Thank you to their
 maintainers and contributors. Fixes that belong upstream go back as pull requests to
 [agent-desktop](https://github.com/vercel-labs/agent-desktop/pulls?q=author%3Anarmi924) and
-[agent-browser](https://github.com/vercel-labs/agent-browser/pulls?q=author%3Anarmi924).
+[agent-browser](https://github.com/vercel-labs/agent-browser/pulls?q=author%3Anarmi924). Thanks also to the
+[LINUX DO](https://linux.do/) community.
 
 Slipwing is not affiliated with or endorsed by Vercel. Please report Slipwing problems here, not upstream.
 This repository holds the `slipwing` command, its skill and the packaging. The two programs are built from
