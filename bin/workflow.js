@@ -19,6 +19,7 @@ const { connect, disconnect, webPerform, withRoute, chromeFlags } = require('../
 const { runScript, api } = require('../lib/script-run');
 const { foregroundInterruption } = require('../lib/script-call');
 const { space, spaceFlags } = require('../lib/space');
+const { screenNote } = require('../lib/script-screen');
 const { readPage } = require('../lib/page-read');
 const { pageLease } = require('../lib/page-lease');
 const { markRepeat, clearRepeat } = require('../lib/script-repeat');
@@ -386,6 +387,7 @@ function scriptRunner({ session, chrome, space: own, 'timeout-ms': wait = '12000
   const flags = own ? spaceFlags() : chrome ? chromeFlags() : ['--session', session ?? BACKGROUND_SESSION];
   return (source, extra) => runScript(source, {
     browser: optionalBrowserBinary(), native: nativeBinary(), timeout, flow: perform, allowInput, allowFinal, startPace: pace, screen,
+    screenNote: screenNote({ screen, space: own, session }),
     flags, lease: pageLease(flags, { own: !own && !chrome && !session }), liveTab: Boolean(chrome),
     env: chrome ? { ...process.env, AGENT_BROWSER_IDLE_TIMEOUT_MS: '0' } : process.env, ...extra,
   });

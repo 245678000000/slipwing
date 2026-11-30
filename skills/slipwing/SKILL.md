@@ -73,8 +73,9 @@ A document an app holds open is changed through that app, never by editing its f
   like a private window, no sign-ins), `chrome` (the user's own Chrome with their sign-ins) or `space` (the agent's own
   profile signed in once). So "use my browser, I'm working" is `run --chrome` with no mode: their Chrome, behind,
   without the mouse; "use my browser and let me watch" is `run --mode watch`.
-- In watch and record, `web.*` runs in the Chrome window on screen and `web.open` opens a new tab. `web.eval`, `table`,
-  `fetch`, `cmd`, `selection`, `value` and `{near}` exist only in the background browser and are refused there.
+- In watch and record, `web.*` runs in the user's Chrome window on screen and `web.open` opens a new tab there, also
+  with `--space` or `--session` (the reply's `screen_note` says so). `web.eval`, `table`, `fetch`, `cmd`, `selection`,
+  `value` and `{near}` exist only in the background browser and are refused there.
 
 ## 4. Scripts
 
