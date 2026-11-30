@@ -49,13 +49,21 @@ The user's Chrome asks for approval after every restart. When a site needs a sig
 untouched:
 
 ```bash
-slipwing space --login https://example.com/login   # opens a window; the user signs in there
-slipwing space --close                              # after they signed in
+slipwing space --login https://example.com/login   # opens the site in plain Chrome; the user signs in there
+slipwing space --close                              # after they signed in: closes the window and frees the profile
 slipwing run --space --file task.js                 # later runs keep that sign-in, in the background
 ```
 
-It is separate from the user's Chrome and cannot see their tabs. `--login` opens a window, so tell the user first. A few
-sites refuse background browsers; then keep the `--login` window open while `run --space` works.
+The sign-in window is the installed Chrome opened directly, with no automation flags, so a security challenge treats it
+as a real browser. It is separate from the user's Chrome and cannot see their tabs. `--login` opens a window, so tell
+the user first; the sign-in lands in the same profile `run --space` uses.
+
+`slipwing space` reports whether the background browser is running and its profile directory exists. Confirm sign-in on
+the site itself by reading an account-only page with `run --space`. Some sites check every page and refuse any browser
+the agent drives, even after the sign-in: `run --space` then reads a security check ("Just a moment…", "verifying you
+are human") instead of the site, and waiting does not get past it. Tell the user; the route left for that site is their
+own Chrome (`--chrome`). `--mode watch` does not help: its web steps run in the user's own Chrome on screen, not in this
+profile.
 
 ## Run the bundled browser directly
 
