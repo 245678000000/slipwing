@@ -25,6 +25,9 @@ test('without a name only the agents on this computer are set up, each the way i
   assert.deepEqual(JSON.parse(readFileSync(pc.at('.cursor', 'mcp.json'), 'utf8')), { mcpServers: { slipwing: SERVER } });
   assert.equal(existsSync(pc.at('.codex')), false, 'an agent that is not installed gets nothing');
   assert.match(reply.next, /Restart/);
+  const again = setup([], pc);
+  assert.deepEqual(again.agents.map(a => a.result), ['already there', 'already there', 'already there']);
+  assert.equal(again.next, undefined, 'nothing changed, so nothing to restart');
 });
 
 test('an existing settings file keeps everything in it and is copied once before the first change', () => {
