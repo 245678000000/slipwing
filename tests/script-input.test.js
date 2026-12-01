@@ -64,6 +64,7 @@ test('a script that names a real-input helper is refused whole, before any step 
     [`await web.open('https://example.com'); await visible.click('提交');`, 'visible.click'],
     [`human('natural'); await desktop.click('记事本', '保存');`, 'human("natural")'],
     [`await desktop.type('记事本', '文本编辑器', 'ok');`, 'desktop.type'],
+    [`await desktop.launch('notepad'); await desktop.scroll('记事本', 3);`, 'desktop.scroll'],
     [`await desktop.cmd('click', '@s1:e2', '--headed');`, '"--headed"'],
     [`await flow('tap', { frame: 'a.png', at: '1,1' });`, 'flow("tap")'],
   ]) {
