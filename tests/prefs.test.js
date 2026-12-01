@@ -115,7 +115,7 @@ test('a start pace makes desktop steps move like a person without the script cal
     return { disposition: { delivery: 'delivered_unverified' } };
   };
   await runScript(`await desktop.click('w-1', '保存');`, { native: 'desktop', call, allowInput: true, startPace: 'natural' });
-  assert.deepEqual(calls.find(args => args.includes('click')), ['--headed', '--human', 'natural', 'click', '@s1:e2']);
+  assert.deepEqual(calls.find(args => args.includes('click')), ['--headed', '--human', 'natural', '--typos', 'click', '@s1:e2']);
 });
 
 test('the first script on a computer carries the note on ways of working once, and the reply says which way it worked', () => {

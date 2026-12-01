@@ -107,10 +107,27 @@ test('human() makes desktop.click use the real mouse and desktop.type sends real
   assert.deepEqual(plain.calls.at(-1).words, ['click', '@s1:e2']);
   const person = run(`human('natural'); await desktop.click('w-1', '保存'); return await desktop.type('w-1', '备注', '明天三点');`, () => QUIZ, native);
   assert.equal((await person.result).result, true);
-  assert.deepEqual(person.calls.find(call => call.words.includes('click')).words, ['--headed', '--human', 'natural', 'click', '@s1:e2']);
+  assert.deepEqual(person.calls.find(call => call.words.includes('click')).words, ['--headed', '--human', 'natural', '--typos', 'click', '@s1:e2']);
   const typed = person.calls.at(-1);
-  assert.deepEqual(typed.words, ['--headed', '--human', 'natural', 'type', '@s1:e1', '--stdin']);
+  assert.deepEqual(typed.words, ['--headed', '--human', 'natural', '--typos', 'type', '@s1:e1', '--stdin'],
+    'a person now and then strikes a wrong key and corrects it');
   assert.equal(typed.input, '明天三点');
+  const exact = run(`human('natural', {typos: false}); return await desktop.type('w-1', '备注', '明天三点');`, () => QUIZ, native);
+  await exact.result;
+  assert.deepEqual(exact.calls.at(-1).words, ['--headed', '--human', 'natural', 'type', '@s1:e1', '--stdin']);
+});
+
+test('desktop.scroll turns the wheel over the middle of the window, or of the control in over, at the human pace', async () => {
+  const native = { snapshot: WINDOW, 'focus-window': {}, 'mouse-wheel': {}, 'list-windows': [{ id: 'w-1', bounds: { x: 100, y: 50, width: 800, height: 600 } }],
+    get: { value: { x: 200, y: 300, width: 100, height: 40 } } };
+  const scrolled = run(`human('natural'); await desktop.scroll('w-1', 5); return await desktop.scroll('w-1', -2, {over: '备注'});`, () => QUIZ, native);
+  assert.deepEqual((await scrolled.result).result, { lines: -2 });
+  const wheels = scrolled.calls.filter(call => call.words.includes('mouse-wheel')).map(call => call.words);
+  assert.deepEqual(wheels[0], ['--headed', '--human', 'natural', '--typos', 'mouse-wheel', '--x=500', '--y=350', '--dy=-5'], 'positive is down');
+  assert.deepEqual(wheels[1], ['--headed', '--human', 'natural', '--typos', 'mouse-wheel', '--x=250', '--y=320', '--dy=2']);
+  assert.ok(scrolled.calls.some(call => call.words.includes('focus-window')), 'the window comes forward first');
+  const wrong = run(`await desktop.scroll('w-1', 40);`, () => QUIZ, native);
+  await assert.rejects(wrong.result, { code: 'INVALID_ARGS' });
 });
 
 test('the cursor rests in the scrolled region where no smaller scrolling box lies under it', () => {
