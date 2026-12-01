@@ -454,6 +454,10 @@ function drawnTools(places, { tree = DRAWN, typed } = {}) {
       const lines = Object.entries(shown).map(([text, spots]) => ({ text, bounds: spots[0].bounds }));
       return find < 0 ? { lines } : { lines, matches: shown[words[find + 1]] ?? [] };
     },
+    'desktop type': (words, options) => {
+      if (typed) shown[options.input] = [SPOT(options.input, 600, 600)];
+      return { disposition: { delivery: 'delivered_unverified' } };
+    },
     'desktop --headed': (words, options) => {
       if (words[1] === 'type') {
         if (typed) shown[options.input] = [SPOT(options.input, 600, 600)];
@@ -515,16 +519,29 @@ test('the same text in several places is refused with the places, and nth or nea
   assert.throws(() => choose(places, 'x', { near: 'y' }, [SPOT('y', 360, 130)]), { code: 'AMBIGUOUS_TARGET' });
 });
 
-test('fill by picture clicks the text, types into the window and checks the text shows', async () => {
+test('fill by picture clicks the text and types into the window in the background, then checks the text shows', async () => {
   const tools = drawnTools({ 输入消息: [SPOT('输入消息', 330, 660)] }, { typed: true });
   const data = await tools.run(`return await desktop.fill('自绘', '输入消息', '你好 Build 1482');`);
   assert.equal(data.result, true);
-  const type = tools.calls.find(c => c.words[1] === 'type');
-  assert.deepEqual([type.words.join(' '), type.input], ['--headed type --window-id w-7 --stdin', '你好 Build 1482']);
+  const click = tools.calls.find(c => c.words[0] === 'mouse-click');
+  assert.equal(click.words.join(' '), 'mouse-click --post --frame ' + click.words[3] + ' --xy 330,660');
+  const type = tools.calls.find(c => c.words[0] === 'type');
+  assert.deepEqual([type.words.join(' '), type.input], ['type --window-id w-7 --post --stdin', '你好 Build 1482']);
+  assert.ok(!tools.calls.some(c => c.words.includes('--headed')));
   const silent = drawnTools({ 输入消息: [SPOT('输入消息', 330, 660)] });
   const unseen = await silent.run(`return await desktop.fill('自绘', '输入消息', '看不见');`);
   assert.equal(unseen.result, false);
   assert.match(unseen.warnings[0], /does not show it/);
+});
+
+test('fill at a point of the picture is for a field that shows no text, and a line break keeps it off the background', async () => {
+  const tools = drawnTools({}, { typed: true });
+  const data = await tools.run(`return await desktop.fill('自绘', {x: 640, y: 900}, '你好');`);
+  assert.equal(data.result, true);
+  assert.match(data.steps[0], /^desktop\.fill picture point \(typed in the background at 640,900\)/);
+  const lines = drawnTools({}, { typed: true });
+  await assert.rejects(lines.run(`return await desktop.fill('自绘', {x: 640, y: 900}, 'a\\nb');`, { allowInput: false }), { code: 'INPUT_NOT_ALLOWED' });
+  assert.ok(!lines.calls.some(c => c.words[0] === 'type'), 'a line break would be Enter, so nothing is posted');
 });
 
 test('reading a drawn window adds the picture text, marked as such', async () => {

@@ -118,7 +118,7 @@ slipwing run --file task.js --args '{"who":"Gulnar"}' --allow-final
 ## 5. Mouse and keyboard
 
 `run` works in the background by default. A step that needs the real mouse and keyboard (`visible.*`, `human()`,
-`desktop.type`, filling by picture, `--headed`) is refused with `INPUT_NOT_ALLOWED` and nothing is sent. A click by
+`desktop.type`, `--headed`, filling by picture in a window that takes no text in the background) is refused with `INPUT_NOT_ALLOWED` and nothing is sent. A click by
 picture is first posted in the background. On `FOREGROUND_TAKEN`, tell the user to switch back to their working window. Check what the last action did before continuing from the next unfinished step. On `CLICK_UNCONFIRMED`, check the application's result before another click.
 On `INPUT_NOT_ALLOWED`, ask for the input time the step needs. After the user agrees, run only the remaining steps
 with `--allow-input` (or the chosen `--mode`). While the agent has the input the
