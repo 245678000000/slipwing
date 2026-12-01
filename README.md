@@ -59,6 +59,9 @@ then run slipwing skill and use it from now on.
   asks you to allow the first connection.
 - **Other MCP clients** ([Glama listing](https://glama.ai/mcp/servers/narmi924/slipwing)):
   `{ "mcpServers": { "slipwing": { "command": "cmd", "args": ["/c", "slipwing", "mcp"] } } }`
+- **WSL:** install on Windows. With Node.js 22 in WSL, run `slipwing` there and it hands the command to Windows,
+  sharing routines and preferences with it. Run `slipwing skill --install` once in WSL for Claude Code and Codex there;
+  an MCP client in WSL uses `"command": "slipwing", "args": ["mcp"]`.
 - **Your data** stays in `%USERPROFILE%\.agent-desktop`: routines, preferences and job records. Delete it to start over.
 - **Uninstall:** `slipwing setup --remove`, then `npm uninstall -g slipwing`.
 

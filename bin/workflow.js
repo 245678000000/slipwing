@@ -33,6 +33,7 @@ const mcp = require('../lib/mcp-server');
 const skill = require('../lib/skill-command');
 const { versionReport } = require('../lib/bundle-version');
 const { errorCode } = require('../lib/error-code');
+const wsl = require('../lib/wsl');
 
 /**
  * The background browser's own session. No guide tells anyone to attach this name to the user's Chrome, and an
@@ -300,6 +301,10 @@ function joinCoordinates(args) {
 
 async function main() {
   const args = process.argv.slice(2);
+  if (wsl.handsOff(args)) {
+    process.exitCode = await wsl.handOff(__filename, args);
+    return;
+  }
   if (args[0] === 'desktop' || args[0] === 'browser') {
     if (args[0] === 'desktop' && !args.includes('--help') && !args.includes('--version')) initializeStateDir();
     const binary = args.shift() === 'desktop' ? nativeBinary() : browserBinary();

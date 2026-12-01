@@ -47,6 +47,7 @@ npm install -g slipwing --allow-scripts=slipwing
 - **用你自己的 Chrome：** 在 `chrome://inspect/#remote-debugging` 打开远程调试，只做一次。之后每次重启 Chrome，第一次连接时 Chrome 会请你点一下允许。
 - **接进别的 MCP 客户端**（[Glama 页面](https://glama.ai/mcp/servers/narmi924/slipwing)）：
   `{ "mcpServers": { "slipwing": { "command": "cmd", "args": ["/c", "slipwing", "mcp"] } } }`
+- **在 WSL 里用：** 装在 Windows 上就行。WSL 里有 Node.js 22 时，直接运行 `slipwing`，它会交给 Windows 那边执行，设置和动作跟 Windows 共用。在 WSL 里运行一次 `slipwing skill --install`，WSL 里的 Claude Code 和 Codex 就能用；MCP 客户端的 command 写 `slipwing`，args 写 `["mcp"]`。
 - **你的数据** 都在 `%USERPROFILE%\.agent-desktop`：动作、偏好、任务记录。删掉这个文件夹就回到初始状态。
 - **卸载：** 先运行 `slipwing setup --remove`，再运行 `npm uninstall -g slipwing`。
 
