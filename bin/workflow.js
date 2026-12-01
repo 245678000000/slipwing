@@ -301,6 +301,7 @@ function joinCoordinates(args) {
 
 async function main() {
   const args = process.argv.slice(2);
+  if (require('../package.json').name === 'slipwing-mac') return require('../lib/macos-preview').main(args, { leave });
   if (wsl.handsOff(args)) {
     process.exitCode = await wsl.handOff(__filename, args);
     return;

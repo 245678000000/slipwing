@@ -8,7 +8,7 @@ const { createWeb } = require('../lib/script-web');
  * A page that shows a security check for the first `checks` reads, then the site. Infinity keeps it on the check.
  * Answers the commands web.open sends and records them.
  */
-function checkedPage(checks, { liveTab = false } = {}) {
+function checkedPage(checks, { liveTab = false, browserCheckSuggestion } = {}) {
   const calls = [];
   let left = checks;
   const call = async args => {
@@ -21,7 +21,7 @@ function checkedPage(checks, { liveTab = false } = {}) {
     if (words[0] === 'tab') return { tabId: 't1' };
     throw new Error('unexpected command: ' + words.join(' '));
   };
-  const { web } = createWeb({ call, step: (label, target, run) => run(), warn: () => {}, liveTab, check: { waitMs: 200, pollMs: 5 } });
+  const { web } = createWeb({ call, step: (label, target, run) => run(), warn: () => {}, liveTab, browserCheckSuggestion, check: { waitMs: 200, pollMs: 5 } });
   return { web, calls };
 }
 
@@ -68,4 +68,14 @@ test('a page that cannot be looked at is taken as the site', async () => {
   };
   const { web } = createWeb({ call, step: (label, target, run) => run(), warn: () => {} });
   assert.deepEqual(await web.open('https://a.example/'), { url: 'https://a.example/', title: 'A' });
+});
+
+test('an isolated-only workflow can report a site check without suggesting Chrome attachment', async () => {
+  const browserCheckSuggestion = 'The preview uses an isolated browser. Open the page yourself.';
+  const { web } = checkedPage(Infinity, { browserCheckSuggestion });
+  await assert.rejects(web.open('https://hackathons.example/'), err => {
+    assert.equal(err.code, 'BROWSER_REFUSED');
+    assert.equal(err.suggestion, browserCheckSuggestion);
+    return true;
+  });
 });
