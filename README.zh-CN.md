@@ -22,7 +22,7 @@ https://github.com/user-attachments/assets/ba7ed6d3-b4db-4920-818d-1e4c7708f7d1
 - **录屏像真人。** 做演示和教程时，光标顺滑移动，按键按真人的节奏落下。
 - **什么 agent 都能接。** 能跑命令的，用 `slipwing skill` 就学会怎么用；支持 MCP 的，拿到的是同一套工具。
 
-![你的 agent 调用 slipwing 命令；网页步骤交给 agent-browser 和 Chrome，桌面步骤交给 agent-desktop 和 Windows 软件；真的鼠标键盘只在你同意之后才用](assets/slipwing-architecture-zh.png)
+![你的 agent 调用 slipwing 命令；网页步骤交给 agent-browser 和 Chrome，桌面步骤交给 agent-desktop 和 Windows 软件；真的鼠标键盘只在你同意之后才用](assets/slipwing-architecture-zh.svg)
 
 ## 快速开始
 
