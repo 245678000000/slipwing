@@ -12,8 +12,8 @@ https://github.com/user-attachments/assets/0c41c611-6209-4656-8929-49ed5464d110
 
 ## What your agent can do
 
-- **Work while you work.** It fills fields, presses buttons and picks options in windows you are not looking at. The
-  window you type in stays in front.
+- **Work while you work.** It reads a window's controls through UI Automation, the Windows accessibility tree, and fills
+  fields, presses buttons and picks options in windows you are not looking at. The window you type in stays in front.
 - **Use your Chrome.** Your sign-ins, in a tab of its own, with your open tabs left alone.
 - **Go from page to app in one call.** Read it on a website, enter it in a desktop app: one script, run once. A
   six-field web form is filled and submitted in 0.71 s.
@@ -39,7 +39,8 @@ npm install -g slipwing --allow-scripts=slipwing
 ```
 
 This adds the `slipwing` command. Any agent that can run commands learns it from `slipwing skill`; the installer also
-registers it as a skill with Claude Code and Codex, and `slipwing skill --install --dir FOLDER` adds it to any other
+registers it as a skill with Claude Code, Codex and Antigravity. `slipwing setup` connects the agents it finds on your
+PC, Cursor, Claude Desktop and Windsurf included, and `slipwing skill --install --dir FOLDER` adds it to any other
 agent's skill folder. Official `agent-desktop` and `agent-browser` installs stay as they are. Restart your agent and
 try:
 
@@ -56,11 +57,10 @@ then run slipwing skill and use it from now on.
 
 - **Your own Chrome:** turn on remote debugging once at `chrome://inspect/#remote-debugging`. After each restart, Chrome
   asks you to allow the first connection.
-- **MCP clients** such as Claude Desktop or Cursor ([Glama listing](https://glama.ai/mcp/servers/narmi924/slipwing)):
+- **Other MCP clients** ([Glama listing](https://glama.ai/mcp/servers/narmi924/slipwing)):
   `{ "mcpServers": { "slipwing": { "command": "cmd", "args": ["/c", "slipwing", "mcp"] } } }`
 - **Your data** stays in `%USERPROFILE%\.agent-desktop`: routines, preferences and job records. Delete it to start over.
-- **Uninstall:** `npm uninstall -g slipwing`, then delete the `slipwing` folders under `%USERPROFILE%\.claude\skills`
-  and `%USERPROFILE%\.codex\skills`.
+- **Uninstall:** `slipwing setup --remove`, then `npm uninstall -g slipwing`.
 
 ## Usage
 
@@ -101,6 +101,9 @@ without taking my mouse. Vercel's two tools were the right base, so I built on t
 - Reports what changed after an action, checks that a save really changed the file, and waits until you stop typing.
 - Clicks the visible part of a partly covered control, opens installed apps by name and reads the selected text.
 - Reads large windows faster by fetching a node's children in one call.
+- In classic Win32 and WinForms apps, a click on a button that opens a dialog returns as soon as the dialog shows and
+  names it. Before, the click hung for 20 s and the
+  app answered no read until the dialog closed.
 
 ### agent-browser
 
@@ -120,6 +123,7 @@ without taking my mouse. Vercel's two tools were the right base, so I built on t
 - Four ways of working: background by default, watch, record and direct, remembered per request, routine, project
   folder or everywhere.
 - Send, submit, pay and delete steps wait until you agree in the chat.
+- Agents take turns on the real mouse and keyboard. Background work goes on side by side.
 - A click that may have landed is checked before another one, and work stops when Windows keeps another window in front.
 - Routines, jobs that keep running in the background, and watches that wait for a window, a line of text, a
   notification or a file.
