@@ -25,6 +25,7 @@ const { pageLease } = require('../lib/page-lease');
 const { markRepeat, clearRepeat } = require('../lib/script-repeat');
 const routines = require('../lib/routine-command');
 const { initializeStateDir } = require('../lib/routine-store');
+const agentSetup = require('../lib/agent-setup');
 const host = require('../lib/host-command');
 const prefs = require('../lib/prefs');
 const { COMMAND_OPTIONS, POSITIONAL_COMMANDS, parseOptions } = require('../lib/cli-options');
@@ -74,7 +75,8 @@ const usage = [
   'slipwing job approve ID   (a job stopped before a final step, reason "approval": ask the user in the chat first; job approve lets that one step go, job skip passes it, job stop ends the job)',
   'slipwing job grant (ID | --all) --for SECONDS   (a job waits with reason "hands" before a step that needs the real mouse and keyboard: let it, or every job, use them that long; a person touching them makes the job wait until they stop for 3 seconds; nothing goes on while the screen is locked)',
   'slipwing prefs [--dir FOLDER] | prefs set KEY=VALUE... (--project | --dir FOLDER | --always | --routine NAME) | prefs unset KEY... SCOPE   (how scripts work here: mode is background, watch, record or direct; pointer is amber, red, green, off or a PNG; browser is clean, chrome or space. The most specific wins: --mode for this run, the routine, the project folder, everywhere. Set them only when the user asks for it)',
-  'slipwing skill [NAME] | skill --list | skill --install [--dir FOLDER] [--force]   (the working guide for agents; --install puts a short entry that points here into the Claude Code and Codex skill folders)',
+  'slipwing skill [NAME] | skill --list | skill --install [--dir FOLDER] [--force]   (the working guide for agents; --install puts a short entry that points here into the skill folders of Claude Code, Codex and, when it is installed, Antigravity)',
+  'slipwing setup [AGENT...] [--list] [--remove] [--force]   (connects Slipwing to claude-code, codex and antigravity through their skill folders and to cursor, claude-desktop and windsurf through their MCP settings; without a name, every one found on this computer. A settings file is copied first; --remove takes out only what setup put in)',
   'slipwing mcp   (serves run, routines, preferences, jobs and watches as MCP tools over stdio, for any MCP client)',
   'slipwing read --url URL   (the text of a web page: a plain request and a background browser run together and the first full answer is returned)',
   'slipwing space [--login URL | --close]   (the agent\'s own browser profile: --login shows its window so the user signs in once; later runs with --space keep that sign-in in the background)',
@@ -329,6 +331,7 @@ async function main() {
       settle: routine => runnerValues(prefs.runnerOptions(prefs.resolveSettings({ routine }), {})) }),
     prefs: () => prefs.prefsCommand(positionals, values),
     skill: () => (values.list ? { parts: skill.parts() } : skill.install({ dir: values.dir, force: Boolean(values.force) })),
+    setup: () => agentSetup.setup(positionals, { remove: Boolean(values.remove), list: Boolean(values.list), force: Boolean(values.force) }),
     space: () => space(browserBinary(), values),
     read: () => readPage(browserBinary(), values.url ?? ''),
   };
