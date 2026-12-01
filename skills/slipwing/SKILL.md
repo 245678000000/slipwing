@@ -1,6 +1,6 @@
 ---
 name: slipwing
-description: Operate Windows desktop apps and web pages for the user, in the background by default: read windows, click, type exactly under input methods such as Microsoft Pinyin, drag, read self-drawn windows from their picture, work in the user's signed-in Chrome, move like a person for recordings, save tasks as routines, run long jobs and wait for windows. Use when the user asks to click, type, open an app, fill a form, use their browser, look at a window, record a demo, or automate anything with a graphical interface on Windows. 操作电脑和浏览器、点一下、打开软件、在 Chrome 里填表、用我的浏览器、看看这个窗口、录屏演示时使用。
+description: Operate Windows desktop apps and web pages for the user, in the background by default. It can read windows, click, type exactly under input methods such as Microsoft Pinyin, drag, read self-drawn windows from their picture, work in the user's signed-in Chrome, move like a person for recordings, save tasks as routines, run long jobs and wait for windows. Use when the user asks to click, type, open an app, fill a form, use their browser, look at a window, record a demo, or automate anything with a graphical interface on Windows. 操作电脑和浏览器、点一下、打开软件、在 Chrome 里填表、用我的浏览器、看看这个窗口、录屏演示时使用。
 ---
 
 # Working on the user's computer
