@@ -39,7 +39,8 @@ const SEND = { text: '发送', bounds: { x: 992, y: 706, width: 40, height: 20 }
  */
 const OTHER = { ...WINDOW, id: 'w-8', app_name: 'other.exe', pid: 80, title: '别的程序' };
 
-function tools({ tree = DRAWN, shown = () => ['发送', '产品讨论组'], posted = () => ({ disposition: { delivery: 'delivered_unverified' } }), since, windows = () => [WINDOW, OTHER] } = {}) {
+function tools({ tree = DRAWN, shown = () => ['发送', '产品讨论组'], posted = () => ({ disposition: { delivery: 'delivered_unverified' } }), since, windows = () => [WINDOW, OTHER],
+  typePost = () => ({ disposition: { delivery: 'delivered_unverified' } }) } = {}) {
   const calls = [];
   const state = { posted: false, reads: 0 };
   const answers = {
@@ -58,13 +59,17 @@ function tools({ tree = DRAWN, shown = () => ['发送', '产品讨论组'], post
       state.posted = true;
       return posted(words);
     },
+    type: (words, current, input) => {
+      current.typed = input;
+      return typePost(words, current);
+    },
     '--headed': () => ({ disposition: { delivery: 'delivered_unverified' } }),
   };
-  const call = async (binary, args) => {
+  const call = async (binary, args, options = {}) => {
     calls.push(args);
     const answer = answers[args[0]];
     if (answer === undefined) throw new Error('unexpected command: ' + args.join(' '));
-    return typeof answer === 'function' ? answer(args, state) : answer;
+    return typeof answer === 'function' ? answer(args, state, options.input) : answer;
   };
   const run = (source, options) => runScript(source, { native: 'desktop', flags: ['--session', 't'], call, allowFinal: true, ...options });
   return { calls, run, state };
@@ -152,11 +157,34 @@ test('a control that changes after the posted click counts as its effect in a wi
   assert.match(data.steps[0], /"客户姓名" value "" -> "请填写"/);
 });
 
-test('a fill by picture still clicks with the real mouse, since typing takes the window anyway', async () => {
-  const { calls, run } = tools({ shown: state => (state.posted ? ['发送', '你好'] : ['发送']) });
-  await run(`return await desktop.fill('自绘', '发送', '你好');`, { allowInput: true });
-  assert.equal(postedAt(calls), -1);
-  assert.ok(headedAt(calls) >= 0);
+test('a fill by picture types in the background when the window takes posted text, and checks it shows', async () => {
+  const { calls, run } = tools({ shown: state => (state.typed ? ['发送', state.typed] : ['发送']) });
+  const data = await run(`return await desktop.fill('自绘', '发送', '你好 Build 1482');`);
+  assert.equal(data.result, true);
+  assert.equal(headedAt(calls), -1, 'neither the mouse nor the keyboard');
+  const typed = calls.find(args => args[0] === 'type');
+  assert.deepEqual(typed, ['type', '--window-id', 'w-7', '--post', '--stdin']);
+  assert.ok(calls.indexOf(typed) > postedAt(calls), 'the field is clicked in the background first');
+  assert.match(data.steps[0], /typed in the background at 1012,716/);
+});
+
+test('posted text that does not show is reported, never typed a second time', async () => {
+  const { calls, run } = tools({ shown: () => ['发送'] });
+  const data = await run(`return await desktop.fill('自绘', '发送', '你好');`, { allowInput: true });
+  assert.equal(data.result, false);
+  assert.match(data.warnings[0], /does not show it. Read the window before typing again/);
+  assert.equal(headedAt(calls), -1);
+});
+
+test('a window that refuses posted text, such as Chromium, needs the real keyboard and permission', async () => {
+  const chromium = () => { throw Object.assign(new Error('Chromium and Electron windows take no characters sent in the background'), { code: 'ACTION_NOT_SUPPORTED', disposition: { delivery: 'not_delivered' } }); };
+  const refused = tools({ typePost: chromium });
+  await assert.rejects(refused.run(`return await desktop.fill('自绘', '发送', '你好');`), { code: 'INPUT_NOT_ALLOWED' });
+  assert.equal(headedAt(refused.calls), -1);
+  const allowed = tools({ typePost: chromium, shown: state => (state.posted ? ['发送', '你好'] : ['发送']) });
+  const data = await allowed.run(`return await desktop.fill('自绘', '发送', '你好');`, { allowInput: true });
+  assert.equal(data.result, true);
+  assert.ok(headedAt(allowed.calls) >= 0);
 });
 
 test('a window of the same app that opens after the posted click is its effect; another app changing is not', async () => {

@@ -12,7 +12,7 @@ https://github.com/user-attachments/assets/ba7ed6d3-b4db-4920-818d-1e4c7708f7d1
 
 ## 能做什么
 
-- **你干你的，它干它的。** 在你没看的窗口里填字段、按按钮、选选项，你打字的窗口一直在前台。
+- **你干你的，它干它的。** 它读窗口的控件树（Windows 的 UI 自动化），在你没看的窗口里填字段、按按钮、选选项，你打字的窗口一直在前台。
 - **就用你的 Chrome。** 带着你的登录状态，在自己的标签页里做事，不碰你开着的页面。
 - **网页到桌面，一次做完。** 在网站上读，在桌面软件里填，一段脚本跑一次。一张 6 项的网页表，填完提交 0.71 秒。
 - **自绘界面也拿得下。** 没有控件可读的窗口，从画面里读字，点击先在后台送过去。
@@ -32,7 +32,7 @@ https://github.com/user-attachments/assets/ba7ed6d3-b4db-4920-818d-1e4c7708f7d1
 npm install -g slipwing --allow-scripts=slipwing
 ```
 
-它会装上 `slipwing` 命令。能跑命令的 agent 都可以从 `slipwing skill` 学会用法；安装时还会顺手登记到 Claude Code 和 Codex 的 skill 目录，别的 agent 用 `slipwing skill --install --dir 它的skill目录` 加进去。已经装了官方 `agent-desktop` 或 `agent-browser` 的，原来的不受影响。重启 agent，试试这句：
+它会装上 `slipwing` 命令。能跑命令的 agent 都可以从 `slipwing skill` 学会用法；安装时还会顺手登记到 Claude Code、Codex 和 Antigravity 的 skill 目录。`slipwing setup` 会把它接进这台电脑上找到的 agent，包括 Cursor、Claude 桌面版和 Windsurf；别的 agent 用 `slipwing skill --install --dir 它的skill目录` 加进去。已经装了官方 `agent-desktop` 或 `agent-browser` 的，原来的不受影响。重启 agent，试试这句：
 
 > 用 slipwing。在我的 Chrome 里查一下明天的天气，写到开着的记事本里新的一行，别动我的鼠标。
 
@@ -45,10 +45,11 @@ npm install -g slipwing --allow-scripts=slipwing
 ```
 
 - **用你自己的 Chrome：** 在 `chrome://inspect/#remote-debugging` 打开远程调试，只做一次。之后每次重启 Chrome，第一次连接时 Chrome 会请你点一下允许。
-- **接进 MCP 客户端**（Claude 桌面版、Cursor 等，[Glama 页面](https://glama.ai/mcp/servers/narmi924/slipwing)）：
+- **接进别的 MCP 客户端**（[Glama 页面](https://glama.ai/mcp/servers/narmi924/slipwing)）：
   `{ "mcpServers": { "slipwing": { "command": "cmd", "args": ["/c", "slipwing", "mcp"] } } }`
+- **在 WSL 里用：** 装在 Windows 上就行。WSL 里有 Node.js 22 时，直接运行 `slipwing`，它会交给 Windows 那边执行，设置和动作跟 Windows 共用。在 WSL 里运行一次 `slipwing skill --install`，WSL 里的 Claude Code 和 Codex 就能用；MCP 客户端的 command 写 `slipwing`，args 写 `["mcp"]`。
 - **你的数据** 都在 `%USERPROFILE%\.agent-desktop`：动作、偏好、任务记录。删掉这个文件夹就回到初始状态。
-- **卸载：** 运行 `npm uninstall -g slipwing`，再删掉 `%USERPROFILE%\.claude\skills` 和 `%USERPROFILE%\.codex\skills` 下的 `slipwing` 文件夹。
+- **卸载：** 先运行 `slipwing setup --remove`，再运行 `npm uninstall -g slipwing`。
 
 ## 用法
 
@@ -87,6 +88,7 @@ npm install -g slipwing --allow-scripts=slipwing
 - 每次操作后报出改了什么，确认保存真的写进了文件，等你停下打字再动手。
 - 控件被挡住一部分时点露出来的那部分；按名字打开已安装的软件；读出选中的文字。
 - 一次取回一个节点的全部子控件，读大窗口更快。
+- 老式 Win32 和 WinForms 软件里，点了会弹对话框的按钮，对话框一出来就返回，并说出是哪个窗口。原来这一下要卡 20 秒，对话框关掉之前整个软件都读不了。
 
 ### agent-browser
 
@@ -104,6 +106,7 @@ npm install -g slipwing --allow-scripts=slipwing
 - 三种浏览器：默认是干净的浏览器，也可以用你已登录的 Chrome，或者 agent 自己登录过一次的专用浏览器。
 - 四种做法：默认后台，另有看着做、录屏、直接操作；可以按这一次、按动作、按项目文件夹或者所有地方记住。
 - 发送、提交、付款、删除这几步，等你在对话里同意才做。
+- 几个 agent 都要用真鼠标键盘时轮流用，后台的活照常同时干。
 - 一次点击可能已经送到时，先核对再决定要不要再点；Windows 不肯把你的窗口还回前台时，停下来不打字。
 - 动作、后台任务，以及等某个窗口、某行字、某条通知或某个文件出现再接着做的“盯着”。
 - 什么 agent 都能用：能跑命令的从 `slipwing skill` 读用法，不能跑命令的接 MCP 服务。

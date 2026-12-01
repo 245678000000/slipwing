@@ -25,7 +25,7 @@ const words = calls => calls.map(c => c.words.join(' '));
 test('a run in the user Chrome keeps its tab running while it lasts and puts it back afterwards', async () => {
   const tools = fakeBrowser({ open: OPEN, 'tab keep': w => ({ keep: w[2], tabId: 't7' }) });
   await tools.run('await web.open("https://example.com/chat"); return 1;', { liveTab: true });
-  assert.deepEqual(words(tools.calls), ['open https://example.com/chat', 'tab keep live', 'tab keep throttled t7']);
+  assert.deepEqual(words(tools.calls), ['open https://example.com/chat', 'tab keep live', 'eval --stdin', 'tab keep throttled t7']);
 });
 
 test('the tab is put back also when the script fails', async () => {
@@ -37,7 +37,7 @@ test('the tab is put back also when the script fails', async () => {
 test('the background and own browsers leave the tab alone', async () => {
   const tools = fakeBrowser({ open: OPEN });
   await tools.run('await web.open("https://example.com/chat"); return 1;');
-  assert.deepEqual(words(tools.calls), ['open https://example.com/chat']);
+  assert.deepEqual(words(tools.calls), ['open https://example.com/chat', 'eval --stdin']);
 });
 
 test('a tab claimed in the user Chrome is kept running too', async () => {

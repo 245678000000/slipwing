@@ -19,11 +19,13 @@ const { connect, disconnect, webPerform, withRoute, chromeFlags } = require('../
 const { runScript, api } = require('../lib/script-run');
 const { foregroundInterruption } = require('../lib/script-call');
 const { space, spaceFlags } = require('../lib/space');
+const { screenNote } = require('../lib/script-screen');
 const { readPage } = require('../lib/page-read');
 const { pageLease } = require('../lib/page-lease');
 const { markRepeat, clearRepeat } = require('../lib/script-repeat');
 const routines = require('../lib/routine-command');
 const { initializeStateDir } = require('../lib/routine-store');
+const agentSetup = require('../lib/agent-setup');
 const host = require('../lib/host-command');
 const prefs = require('../lib/prefs');
 const { COMMAND_OPTIONS, POSITIONAL_COMMANDS, parseOptions } = require('../lib/cli-options');
@@ -31,6 +33,7 @@ const mcp = require('../lib/mcp-server');
 const skill = require('../lib/skill-command');
 const { versionReport } = require('../lib/bundle-version');
 const { errorCode } = require('../lib/error-code');
+const wsl = require('../lib/wsl');
 
 /**
  * The background browser's own session. No guide tells anyone to attach this name to the user's Chrome, and an
@@ -73,7 +76,8 @@ const usage = [
   'slipwing job approve ID   (a job stopped before a final step, reason "approval": ask the user in the chat first; job approve lets that one step go, job skip passes it, job stop ends the job)',
   'slipwing job grant (ID | --all) --for SECONDS   (a job waits with reason "hands" before a step that needs the real mouse and keyboard: let it, or every job, use them that long; a person touching them makes the job wait until they stop for 3 seconds; nothing goes on while the screen is locked)',
   'slipwing prefs [--dir FOLDER] | prefs set KEY=VALUE... (--project | --dir FOLDER | --always | --routine NAME) | prefs unset KEY... SCOPE   (how scripts work here: mode is background, watch, record or direct; pointer is amber, red, green, off or a PNG; browser is clean, chrome or space. The most specific wins: --mode for this run, the routine, the project folder, everywhere. Set them only when the user asks for it)',
-  'slipwing skill [NAME] | skill --list | skill --install [--dir FOLDER] [--force]   (the working guide for agents; --install puts a short entry that points here into the Claude Code and Codex skill folders)',
+  'slipwing skill [NAME] | skill --list | skill --install [--dir FOLDER] [--force]   (the working guide for agents; --install puts a short entry that points here into the skill folders of Claude Code, Codex and, when it is installed, Antigravity)',
+  'slipwing setup [AGENT...] [--list] [--remove] [--force]   (connects Slipwing to claude-code, codex and antigravity through their skill folders and to cursor, claude-desktop and windsurf through their MCP settings; without a name, every one found on this computer. A settings file is copied first; --remove takes out only what setup put in)',
   'slipwing mcp   (serves run, routines, preferences, jobs and watches as MCP tools over stdio, for any MCP client)',
   'slipwing read --url URL   (the text of a web page: a plain request and a background browser run together and the first full answer is returned)',
   'slipwing space [--login URL | --close]   (the agent\'s own browser profile: --login shows its window so the user signs in once; later runs with --space keep that sign-in in the background)',
@@ -297,6 +301,10 @@ function joinCoordinates(args) {
 
 async function main() {
   const args = process.argv.slice(2);
+  if (wsl.handsOff(args)) {
+    process.exitCode = await wsl.handOff(__filename, args);
+    return;
+  }
   if (args[0] === 'desktop' || args[0] === 'browser') {
     if (args[0] === 'desktop' && !args.includes('--help') && !args.includes('--version')) initializeStateDir();
     const binary = args.shift() === 'desktop' ? nativeBinary() : browserBinary();
@@ -328,6 +336,7 @@ async function main() {
       settle: routine => runnerValues(prefs.runnerOptions(prefs.resolveSettings({ routine }), {})) }),
     prefs: () => prefs.prefsCommand(positionals, values),
     skill: () => (values.list ? { parts: skill.parts() } : skill.install({ dir: values.dir, force: Boolean(values.force) })),
+    setup: () => agentSetup.setup(positionals, { remove: Boolean(values.remove), list: Boolean(values.list), force: Boolean(values.force) }),
     space: () => space(browserBinary(), values),
     read: () => readPage(browserBinary(), values.url ?? ''),
   };
@@ -386,6 +395,7 @@ function scriptRunner({ session, chrome, space: own, 'timeout-ms': wait = '12000
   const flags = own ? spaceFlags() : chrome ? chromeFlags() : ['--session', session ?? BACKGROUND_SESSION];
   return (source, extra) => runScript(source, {
     browser: optionalBrowserBinary(), native: nativeBinary(), timeout, flow: perform, allowInput, allowFinal, startPace: pace, screen,
+    screenNote: screenNote({ screen, space: own, session }),
     flags, lease: pageLease(flags, { own: !own && !chrome && !session }), liveTab: Boolean(chrome),
     env: chrome ? { ...process.env, AGENT_BROWSER_IDLE_TIMEOUT_MS: '0' } : process.env, ...extra,
   });

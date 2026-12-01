@@ -58,9 +58,16 @@ only control is its title bar is read from its picture straight away.
   `CLICK_UNCONFIRMED` means the click may have arrived. Check the application's result, such as the saved record or
   sent message, before deciding whether another click is needed. Only a confirmed refusal of the background method
   before delivery allows a real click, which requires `--allow-input`.
-- `desktop.fill` by picture brings the window forward, clicks the text with the real mouse and types, then checks the
-  picture; it needs `--allow-input`, does not clear the field first and returns `false` with a warning when the text
-  does not show.
+- `desktop.fill` by picture first posts a click at the text and then the text itself to the window as characters, in the
+  background: the window stays where it is and the keyboard stays with the user. It counts when the picture then shows
+  the text. WeChat takes text this way when its input box holds the focus, as it does after the user last typed there;
+  the posted click does not move WeChat's focus, so with the focus elsewhere nothing arrives and the step returns
+  `false`. Chromium and Electron windows (QQ, many chat apps) take none: there it brings the
+  window forward, clicks with the real mouse and types, which needs `--allow-input`. A line break keeps it off the
+  background, since Enter sends in a chat window. It does not clear the field first, and returns `false` with a
+  warning when the text does not show: read the window before typing again, the text may be in another field.
+- A field with no text to find it by, such as a chat input box: `desktop.fill(WINDOW, {x, y}, TEXT)` with a point inside
+  it in the picture's pixels, from `slipwing view`.
 - The same text in several places is refused with `AMBIGUOUS_TARGET` and the places; pick one with
   `{near: "text beside it"}` or `{nth: 2}` (top to bottom). `{picture: false}` keeps a step to controls.
 

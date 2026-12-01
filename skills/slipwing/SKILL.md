@@ -1,6 +1,6 @@
 ---
 name: slipwing
-description: Operate Windows desktop apps and web pages for the user, in the background by default: read windows, click, type exactly under input methods such as Microsoft Pinyin, drag, read self-drawn windows from their picture, work in the user's signed-in Chrome, move like a person for recordings, save tasks as routines, run long jobs and wait for windows. Use when the user asks to click, type, open an app, fill a form, use their browser, look at a window, record a demo, or automate anything with a graphical interface on Windows. 操作电脑和浏览器、点一下、打开软件、在 Chrome 里填表、用我的浏览器、看看这个窗口、录屏演示时使用。
+description: Operate Windows desktop apps and web pages for the user, in the background by default. It can read windows, click, type exactly under input methods such as Microsoft Pinyin, drag, read self-drawn windows from their picture, work in the user's signed-in Chrome, move like a person for recordings, save tasks as routines, run long jobs and wait for windows. Use when the user asks to click, type, open an app, fill a form, use their browser, look at a window, record a demo, or automate anything with a graphical interface on Windows. 操作电脑和浏览器、点一下、打开软件、在 Chrome 里填表、用我的浏览器、看看这个窗口、录屏演示时使用。
 ---
 
 # Working on the user's computer
@@ -73,8 +73,9 @@ A document an app holds open is changed through that app, never by editing its f
   like a private window, no sign-ins), `chrome` (the user's own Chrome with their sign-ins) or `space` (the agent's own
   profile signed in once). So "use my browser, I'm working" is `run --chrome` with no mode: their Chrome, behind,
   without the mouse; "use my browser and let me watch" is `run --mode watch`.
-- In watch and record, `web.*` runs in the Chrome window on screen and `web.open` opens a new tab. `web.eval`, `table`,
-  `fetch`, `cmd`, `selection`, `value` and `{near}` exist only in the background browser and are refused there.
+- In watch and record, `web.*` runs in the user's Chrome window on screen and `web.open` opens a new tab there, also
+  with `--space` or `--session` (the reply's `screen_note` says so). `web.eval`, `table`, `fetch`, `cmd`, `selection`,
+  `value` and `{near}` exist only in the background browser and are refused there.
 
 ## 4. Scripts
 
@@ -117,11 +118,16 @@ slipwing run --file task.js --args '{"who":"Gulnar"}' --allow-final
 ## 5. Mouse and keyboard
 
 `run` works in the background by default. A step that needs the real mouse and keyboard (`visible.*`, `human()`,
-`desktop.type`, filling by picture, `--headed`) is refused with `INPUT_NOT_ALLOWED` and nothing is sent. A click by
+`desktop.type`, `--headed`, filling by picture in a window that takes no text in the background) is refused with `INPUT_NOT_ALLOWED` and nothing is sent. A click by
 picture is first posted in the background. On `FOREGROUND_TAKEN`, tell the user to switch back to their working window. Check what the last action did before continuing from the next unfinished step. On `CLICK_UNCONFIRMED`, check the application's result before another click.
 On `INPUT_NOT_ALLOWED`, ask for the input time the step needs. After the user agrees, run only the remaining steps
 with `--allow-input` (or the chosen `--mode`). While the agent has the input the
 pointer turns into an amber arrow; the user touching the mouse or keyboard pauses typing, and Esc stops it.
+
+Runs take turns on the real mouse and keyboard. Background steps of any number of runs go side by side, but a step that
+needs the mouse and keyboard waits while another run holds them, and its line in `data.steps` says how long it waited.
+A run keeps them until it ends or stops to wait for the user. `INPUT_BUSY` means the run's time ran out while it
+waited, and nothing was sent: run the remaining steps again when the other task is done.
 
 If Windows refuses to bring the target forward, ask the person to switch to that window or dismiss the open system
 menu. Read the current state before resuming the interrupted step.
@@ -139,10 +145,12 @@ menu. Read the current state before resuming the interrupted step.
 - `data.warnings` lists actions the app did not confirm; read again to check them.
 - A failed step stops the script; `step` names it and `scene` shows the window or page after it. Continue from `scene`.
 - A refusal or failure prints `{"ok": false, "error": "what happened", "code": "...", ...}` with exit code 1. The codes
-  to act on: `FINAL_NOT_ALLOWED`, `INPUT_NOT_ALLOWED` (nothing was sent; ask), `MISSING_ARGS`, `EFFECT_MISMATCH`,
+  to act on: `FINAL_NOT_ALLOWED`, `INPUT_NOT_ALLOWED` (nothing was sent; ask), `INPUT_BUSY` (another task has the mouse and
+  keyboard; nothing was sent), `MISSING_ARGS`, `EFFECT_MISMATCH`,
   `ELEMENT_NOT_FOUND`, `AMBIGUOUS_TARGET`, `TIMEOUT`, `ACTION_FAILED` (the app, page or tool refused the step; read
   `error`), `SCRIPT_ERROR` (the script itself threw), `INVALID_ARGS`, `FILE_NOT_FOUND`, `ROUTINE_NOT_FOUND`,
-  `BROWSER_BUSY`. `slipwing desktop` commands answer `{"ok": false, "error": {"code", "message", ...}}` instead.
+  `BROWSER_BUSY`, `BROWSER_REFUSED` (the site kept the browser on its security check; `chrome.md`). `slipwing desktop`
+  commands answer `{"ok": false, "error": {"code", "message", ...}}` instead.
 - Two runs at once never share a page. `browser_session` means another run was using the background browser, so this
   run had one of its own; a next script continues on that page with `run --session NAME` within 10 minutes.
 

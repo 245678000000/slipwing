@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { runScript } = require('../lib/script-run');
-const { BACKGROUND_ONLY } = require('../lib/script-screen');
+const { BACKGROUND_ONLY, screenNote } = require('../lib/script-screen');
 
 const PAGE = { page: 'handle-1', window: 'w-9', title: '会员注册', url: 'http://127.0.0.1:8790/register', instance: 'i1', instances: ['i1'], text: '会员注册\n已注册，会员号 M1042',
   controls: [{ ref: '@s1:e1', role: 'textfield', name: '姓名' }, { ref: '@s1:e2', role: 'checkbox', name: '我已阅读并同意会员条款' },
@@ -111,4 +111,19 @@ test('without the on-screen way, web steps stay in the background browser', asyn
   };
   await runScript('await web.click("提交注册");', { browser: 'browser', native: 'desktop', flags: ['--session', 't'], call, flow: async () => { throw new Error('nothing on screen'); }, allowInput: true, allowFinal: true }).catch(() => {});
   assert.ok(calls.some(c => c[0] === 'browser'), 'the background browser was asked');
+});
+
+test('watch or record with the agent\'s own browser or a session says web steps ran in the user\'s Chrome', () => {
+  assert.match(screenNote({ screen: true, space: true }), /in the user's own Chrome, so they ran there, not in the agent's own browser \(--space\)/);
+  assert.match(screenNote({ screen: true, session: 'work' }), /not in the browser session work\. For that browser, run with --mode background\./);
+  assert.equal(screenNote({ screen: true }), undefined, 'the clean browser was never asked for by name');
+  assert.equal(screenNote({ screen: false, space: true }), undefined, 'in the background the agent\'s own browser is used');
+});
+
+test('the note comes with the reply only when a web step ran on screen', async () => {
+  const note = screenNote({ screen: true, space: true });
+  const withWeb = await onScreen('return await web.title();', { extra: { screenNote: note } }).result;
+  assert.equal(withWeb.screen_note, note);
+  const withoutWeb = await onScreen('return 1;', { extra: { screenNote: note } }).result;
+  assert.equal(withoutWeb.screen_note, undefined);
 });
