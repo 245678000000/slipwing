@@ -44,7 +44,7 @@ A document an app holds open is changed through that app, never by editing its f
 | "use my browser", "用我的浏览器", "I'm signed in" | `run --chrome`: their own Chrome, in its own tab, staying behind; read `chrome.md` first |
 | "use a private window", "无痕" | the default clean browser: no sign-ins, never the user's own |
 | a sign-in, but not in their Chrome | `space --login` once, later `run --space` (`chrome.md`) |
-| "don't touch my mouse", "I'm working" | background only; on `INPUT_NOT_ALLOWED` stop and tell the user |
+| "don't touch my mouse", "I'm working", "别动我鼠标", "不要影响我前台工作" | background only; on `INPUT_NOT_ALLOWED` stop and tell the user |
 | "look at this window" | `return await desktop.read(WINDOW)` |
 | "what I selected" | `web.selection()` or `desktop.selection(WINDOW)` |
 | "open APP" | `await desktop.launch("APP")` |
@@ -55,8 +55,8 @@ A document an app holds open is changed through that app, never by editing its f
 | The user says | mode | What happens |
 |---|---|---|
 | nothing | (none) | background, fastest; the mouse and keyboard stay with the user |
-| "let me watch", "让我看着做" | `--mode watch` | on screen at a human pace, web steps too; an amber pointer says "don't touch" |
-| "for a recording", "录屏", "I'm sharing my screen" | `--mode record` | on screen at a human pace, web steps too, the user's own pointer |
+| "let me watch", "like a person", "让我看着做", "真人模式", "像真人一样" | `--mode watch` | on screen at a human pace, web steps too; an amber pointer says "don't touch" |
+| "for a recording", "录屏", "I'm sharing my screen"; human mode with "my own pointer", "用默认鼠标", "别用代理鼠标" | `--mode record` | on screen at a human pace, web steps too, the user's own pointer |
 | "just use the mouse", "直接操作" | `--mode direct` | real input whenever a step needs it, no human pace; web stays in the background |
 
 - Put the mode on `run` or `routine run`. If the user did not say it and you think the screen is needed, ask first.

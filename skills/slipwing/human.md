@@ -39,8 +39,13 @@ type like a person.
   sends them together with about 0.45 s between them, like one person; separate calls wait about 1 s each.
 - Waits follow the content: `readTime(text)` for reading, `waitText` for results, never a fixed `sleep(8000)`.
 - The pointer moves only to click, scroll or select. Not moving while reading is normal.
+- A desktop window is read down with `desktop.scroll(WINDOW, lines)` (positive is down, `{over: "name"}` for one pane),
+  with `readTime` between turns. Work the user wants to go on for minutes, such as "keep scrolling for 20 minutes", runs
+  with `--detach` and a matching `--timeout-ms`; Esc stops it.
 - `natural` is the default. `careful` is only slower near small targets; it is not "more human".
-- Never pick wrong answers or make typos to look human. Typing is exact; add `--typos` only when a recording wants it.
+- Never pick wrong answers to look human. Typing now and then strikes a wrong key and corrects it, as a person does; the
+  field ends with exactly the text, and password, code and payment fields never get a slip. `human("natural", {typos:
+  false})` types without slips; single commands add `--typos` to `--human` for them.
 - Text that only has to be in a field: `web.fill` or `desktop.fill`. No keys are sent and no input method interferes.
 - Typing goes in at the caret; a field nobody clicked has its caret at the start. Append with `{at: "end"}`; text with
   line breaks needs `{multiline: true}`, or the step is refused before anything is sent.

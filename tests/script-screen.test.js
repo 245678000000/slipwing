@@ -48,7 +48,7 @@ test('on screen, a background-style script fills, ticks, picks and clicks in the
   const done = await result;
   assert.equal(done.result, '已注册，会员号 M1042');
   const acts = flows.filter(([command]) => command !== 'current');
-  assert.deepEqual(acts[0], ['type', { page: 'handle-1', field: '姓名', value: 'Gulnar 古丽娜尔', replace: true, visible: true, human: 'natural' }]);
+  assert.deepEqual(acts[0], ['type', { page: 'handle-1', field: '姓名', value: 'Gulnar 古丽娜尔', replace: true, visible: true, human: 'natural', typos: true }]);
   assert.deepEqual(acts[1], ['click', { page: 'handle-1', on: '我已阅读并同意会员条款', role: 'checkbox', visible: true, human: 'natural' }]);
   assert.deepEqual(acts[2], ['choose', { page: 'handle-1', field: '所在城市', value: '乌鲁木齐' }]);
   assert.deepEqual(acts[3], ['click', { page: 'handle-1', on: '提交注册', visible: true, human: 'natural' }]);
