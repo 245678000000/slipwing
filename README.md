@@ -42,10 +42,13 @@ This adds the `slipwing` command. Any agent that can run commands learns it from
 registers it as a skill with Claude Code, Codex and Antigravity. `slipwing setup` connects the agents it finds on your
 PC, Cursor, Claude Desktop and Windsurf included, and `slipwing skill --install --dir FOLDER` adds it to any other
 agent's skill folder. Official `agent-desktop` and `agent-browser` installs stay as they are. Restart your agent and
-try:
+try these:
 
-> Use slipwing. Look up tomorrow's weather in my Chrome and add it as a new line in the open Notepad window. Don't touch
-> my mouse.
+> Use slipwing in human mode to browse the code in my VS Code window, scrolling up and down, and look busy for 20
+> minutes. Stop when I press Esc. Use my normal pointer, not the agent pointer.
+
+> Use slipwing to put the views, likes and saves of each of my posts this week in my Xiaohongshu Creator Center into a
+> table for me. Don't get in the way of what I'm doing.
 
 Or paste this to your agent:
 

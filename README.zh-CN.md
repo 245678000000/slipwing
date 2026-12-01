@@ -32,9 +32,11 @@ https://github.com/user-attachments/assets/ba7ed6d3-b4db-4920-818d-1e4c7708f7d1
 npm install -g slipwing --allow-scripts=slipwing
 ```
 
-它会装上 `slipwing` 命令。能跑命令的 agent 都可以从 `slipwing skill` 学会用法；安装时还会顺手登记到 Claude Code、Codex 和 Antigravity 的 skill 目录。`slipwing setup` 会把它接进这台电脑上找到的 agent，包括 Cursor、Claude 桌面版和 Windsurf；别的 agent 用 `slipwing skill --install --dir 它的skill目录` 加进去。已经装了官方 `agent-desktop` 或 `agent-browser` 的，原来的不受影响。重启 agent，试试这句：
+它会装上 `slipwing` 命令。能跑命令的 agent 都可以从 `slipwing skill` 学会用法；安装时还会顺手登记到 Claude Code、Codex 和 Antigravity 的 skill 目录。`slipwing setup` 会把它接进这台电脑上找到的 agent，包括 Cursor、Claude 桌面版和 Windsurf；别的 agent 用 `slipwing skill --install --dir 它的skill目录` 加进去。已经装了官方 `agent-desktop` 或 `agent-browser` 的，原来的不受影响。重启 agent，试试这两句：
 
-> 用 slipwing。在我的 Chrome 里查一下明天的天气，写到开着的记事本里新的一行，别动我的鼠标。
+> 用 slipwing 真人模式在 VS Code 窗口里翻代码、上下滚动，摸鱼 20 分钟，我按 Esc 就停，别用代理鼠标用默认鼠标就行。
+
+> 用 slipwing 把我小红书创作中心这周每篇笔记的阅读、点赞、收藏整理成一张表给我，不要影响我前台工作。
 
 也可以把下面这段直接发给 agent：
 
