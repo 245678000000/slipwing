@@ -32,6 +32,8 @@ https://github.com/user-attachments/assets/0c41c611-6209-4656-8929-49ed5464d110
 
 ## Quick start
 
+**Apple Silicon preview:** See [macOS build and usage](docs/macos-preview.md) for the separate, background-only CLI and MCP package.
+
 Windows 10 or 11 (x64) with [Node.js](https://nodejs.org) 22 or later. In PowerShell:
 
 ```powershell

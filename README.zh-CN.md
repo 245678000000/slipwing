@@ -26,6 +26,8 @@ https://github.com/user-attachments/assets/ba7ed6d3-b4db-4920-818d-1e4c7708f7d1
 
 ## 快速开始
 
+**Apple Silicon 预览版：** 独立的后台 CLI 和 MCP 包见 [macOS 构建与使用](docs/macos-preview.md)。下面的步骤仍适用于 Windows。
+
 需要 Windows 10 或 11（x64），以及 [Node.js](https://nodejs.org) 22 或更新版本。在 PowerShell 里运行：
 
 ```powershell

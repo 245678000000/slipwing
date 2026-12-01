@@ -297,6 +297,7 @@ function joinCoordinates(args) {
 
 async function main() {
   const args = process.argv.slice(2);
+  if (require('../package.json').name === 'slipwing-mac') return require('../lib/macos-preview').main(args, { leave });
   if (args[0] === 'desktop' || args[0] === 'browser') {
     if (args[0] === 'desktop' && !args.includes('--help') && !args.includes('--version')) initializeStateDir();
     const binary = args.shift() === 'desktop' ? nativeBinary() : browserBinary();
