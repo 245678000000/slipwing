@@ -79,3 +79,17 @@ test('installing writes a short entry that points to the guide and never replace
   assert.equal(readFileSync(join(own, 'slipwing', 'SKILL.md'), 'utf8'), '# the user\'s own notes');
   assert.equal(skill.install({ dir: own, force: true }).installed.length, 1);
 });
+
+test('the guide and the installed entry start with frontmatter that strict YAML readers accept', () => {
+  const entry = join(mkdtempSync(join(tmpdir(), 'ad-skill-yaml-')), 'slipwing', 'SKILL.md');
+  skill.install({ dir: join(entry, '..', '..') });
+  for (const [name, body] of [['the guide', text['SKILL.md']], ['the entry', readFileSync(entry, 'utf8')]]) {
+    const head = body.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1];
+    assert.ok(head, name + ' starts with frontmatter');
+    for (const line of head.split(/\r?\n/)) {
+      const [, key, value] = line.match(/^([a-z-]+): (.+)$/) ?? [];
+      assert.ok(key, name + ': each line is one key and a value: ' + line.slice(0, 60));
+      assert.doesNotMatch(value, /: | #|:$|^[-?:,[\]{}#&*!|>'"%@`]/, name + ': ' + key + ' needs no quoting');
+    }
+  }
+});
