@@ -124,6 +124,11 @@ On `INPUT_NOT_ALLOWED`, ask for the input time the step needs. After the user ag
 with `--allow-input` (or the chosen `--mode`). While the agent has the input the
 pointer turns into an amber arrow; the user touching the mouse or keyboard pauses typing, and Esc stops it.
 
+Runs take turns on the real mouse and keyboard. Background steps of any number of runs go side by side, but a step that
+needs the mouse and keyboard waits while another run holds them, and its line in `data.steps` says how long it waited.
+A run keeps them until it ends or stops to wait for the user. `INPUT_BUSY` means the run's time ran out while it
+waited, and nothing was sent: run the remaining steps again when the other task is done.
+
 If Windows refuses to bring the target forward, ask the person to switch to that window or dismiss the open system
 menu. Read the current state before resuming the interrupted step.
 
@@ -140,7 +145,8 @@ menu. Read the current state before resuming the interrupted step.
 - `data.warnings` lists actions the app did not confirm; read again to check them.
 - A failed step stops the script; `step` names it and `scene` shows the window or page after it. Continue from `scene`.
 - A refusal or failure prints `{"ok": false, "error": "what happened", "code": "...", ...}` with exit code 1. The codes
-  to act on: `FINAL_NOT_ALLOWED`, `INPUT_NOT_ALLOWED` (nothing was sent; ask), `MISSING_ARGS`, `EFFECT_MISMATCH`,
+  to act on: `FINAL_NOT_ALLOWED`, `INPUT_NOT_ALLOWED` (nothing was sent; ask), `INPUT_BUSY` (another task has the mouse and
+  keyboard; nothing was sent), `MISSING_ARGS`, `EFFECT_MISMATCH`,
   `ELEMENT_NOT_FOUND`, `AMBIGUOUS_TARGET`, `TIMEOUT`, `ACTION_FAILED` (the app, page or tool refused the step; read
   `error`), `SCRIPT_ERROR` (the script itself threw), `INVALID_ARGS`, `FILE_NOT_FOUND`, `ROUTINE_NOT_FOUND`,
   `BROWSER_BUSY`, `BROWSER_REFUSED` (the site kept the browser on its security check; `chrome.md`). `slipwing desktop`
